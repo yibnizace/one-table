@@ -55,13 +55,13 @@ public class SaTokenConfig implements WebMvcConfigurer {
         return new StpInterface() {
             @Override
             public List<String> getPermissionList(Object loginId, String loginType) {
-                // TODO 接入 sys_menu / sys_role 后实现
+                //  接入 sys_menu / sys_role 后实现
                 return Collections.emptyList();
             }
 
             @Override
             public List<String> getRoleList(Object loginId, String loginType) {
-                // TODO 接入 sys_role 后实现
+                //  接入 sys_role 后实现
                 return Collections.emptyList();
             }
         };

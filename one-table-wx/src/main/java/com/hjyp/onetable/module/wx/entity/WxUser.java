@@ -1,7 +1,7 @@
 package com.hjyp.onetable.module.wx.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hjyp.onetable.common.entity.BaseEntity;
+import com.hjyp.onetable.infrastructure.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

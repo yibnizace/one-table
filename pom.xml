@@ -28,7 +28,9 @@
 
     <properties>
         <java.version>21</java.version>
-        <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
+        <!-- 代码生成器模板引擎：generator 内为 optional，必须显式引入 -->
+        <velocity.version>2.4.1</velocity.version>
         <sa-token.version>1.46.0</sa-token.version>
         <hutool.version>5.8.45</hutool.version>
         <springdoc.version>3.2.1</springdoc.version>
@@ -81,6 +83,17 @@
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-annotation</artifactId>
                 <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!-- 代码生成器：仅开发期在 test 目录用，版本跟核心库保持一致 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-generator</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.velocity</groupId>
+                <artifactId>velocity-engine-core</artifactId>
+                <version>${velocity.version}</version>
             </dependency>
 
             <!-- ==================== Sa-Token ====================

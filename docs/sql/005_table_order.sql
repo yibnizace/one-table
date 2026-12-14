@@ -1,7 +1,7 @@
 -- ============================================================
--- 表 5/7：banquet_order（订单主表）
+-- 表 5/7：table_order（订单主表）
 -- 依赖：wx_user(001) —— 仅逻辑引用，不加外键
--- 执行：docker exec -i onetable-mysql mysql -uonetable -p<密码> one_table < docs/sql/005_banquet_order.sql
+-- 执行：docker exec -i onetable-mysql mysql -uonetable -p<密码> one_table < docs/sql/005_table_order.sql
 --
 -- 公共列 4 列：id / create_time / update_time / version，必须紧跟 id 之后、业务列之前（不放列尾）；说明见 001_wx_user.sql 文件头。
 -- 表名避开 MySQL 保留字 order。桌数 / 联系人 / 地址 / 上门时间都是整单一份，
@@ -10,7 +10,7 @@
 --    改 table_count 必须同步重算所有明细行 quantity / subtotal_amount 和订单头金额（version 防并发）。
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS `banquet_order` (
+CREATE TABLE IF NOT EXISTS `table_order` (
     `id`              BIGINT        NOT NULL                    COMMENT '主键',
     `create_time`     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
