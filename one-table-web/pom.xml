@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.hjyp</groupId>
+        <artifactId>one-table</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>one-table-web</artifactId>
+    <packaging>jar</packaging>
+    <name>one-table-web</name>
+    <description>后台管理端业务层 - 菜品套餐维护、订单管理、派单、财务对账（接口前缀 /web）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.hjyp</groupId>
+            <artifactId>one-table-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hjyp</groupId>
+            <artifactId>one-table-infrastructure</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

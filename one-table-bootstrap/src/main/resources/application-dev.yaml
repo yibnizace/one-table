@@ -1,0 +1,84 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 对应 docker-compose.yml 的 mysql 服务；one_table 库由 MYSQL_DATABASE 自动创建
+    url: jdbc:mysql://localhost:3306/one_table?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: onetable             # = compose 里 MYSQL_USER
+    password: zzzyyy               # = compose 里 MYSQL_PASSWORD
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: zzzyyy             # = compose 里 redis 的 --requirepass
+      # 对应 docker-compose.yml 的 redis 服务；Redis 由本项目独享，用 0 号库即可
+      database: 0
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          max-wait: 3000ms
+
+  servlet:
+    multipart:
+      max-file-size: 10MB          # 菜品图片、完工照片上传上限
+      max-request-size: 20MB
+
+mybatis-plus:
+  # 多模块必用 classpath*:（带星号），否则只能扫到当前 jar 里的 XML
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.hjyp.onetable
+  configuration:
+    map-underscore-to-camel-case: true                                  # create_time → createTime
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl               # 控制台打印 SQL，仅开发环境
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id            # 雪花算法，19 位 Long
+      logic-delete-field: deleted   # 逻辑删除字段，删除改为置 1
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+sa-token:
+  token-name: Authorization     # 前端请求头字段名
+  token-prefix: Bearer          # Authorization: Bearer xxx
+  timeout: 2592000              # token 有效期 30 天（小程序端用户习惯长期免登录）
+  active-timeout: -1            # 不做活跃期限制；要强制超时改成秒数即可
+  is-concurrent: true           # 允许同一账号多端同时登录
+  is-share: false               # 每次登录生成新 token
+  token-style: uuid
+  is-read-cookie: false         # 小程序不走 Cookie，token 只从 header 读
+  is-log: true                  # 开发环境打印鉴权日志，生产可关
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  # 生产环境记得关掉：springdoc.api-docs.enabled=false
+
+cors:
+  allowed-origins:
+    - http://localhost:5173     # 后台前端（Vite 默认端口）
+    - http://localhost:3000
+    - http://localhost:8080     # 本地联调
+
+minio:
+  endpoint: http://localhost:9000   # S3 API 地址（不是 9001），Java 客户端连这个
+  access-key: minioadmin            # = compose 里 MINIO_ROOT_USER
+  secret-key: minioadminzzzyyy      # = compose 里 MINIO_ROOT_PASSWORD；MinIO 强制 ≥8 位，故不能只写 zzzyyy
+  bucket-name: one-table            # 桶名，需在控制台 9001 里手动创建
+
+logging:
+  level:
+    com.hjyp.onetable: debug
+
+wx:
+  appid: xxxxxxxxxx
+  secret: sssssssss

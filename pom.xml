@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.hjyp</groupId>
+    <artifactId>one-table</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>one-table</name>
+    <description>合家壹品后台系统</description>
+
+    <!-- 模块顺序即构建顺序：被依赖的在前 -->
+    <modules>
+        <module>one-table-common</module>
+        <module>one-table-infrastructure</module>
+        <module>one-table-wx</module>
+        <module>one-table-web</module>
+        <module>one-table-bootstrap</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
+        <sa-token.version>1.46.0</sa-token.version>
+        <hutool.version>5.8.45</hutool.version>
+        <springdoc.version>3.2.1</springdoc.version>
+        <wx-java.version>4.8.6-20261202.222756</wx-java.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- ==================== 内部模块 ==================== -->
+            <dependency>
+                <groupId>com.hjyp</groupId>
+                <artifactId>one-table-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hjyp</groupId>
+                <artifactId>one-table-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hjyp</groupId>
+                <artifactId>one-table-wx</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hjyp</groupId>
+                <artifactId>one-table-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hjyp</groupId>
+                <artifactId>one-table-bootstrap</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- ==================== MyBatis-Plus ====================
+                 Boot 4 必须用 mybatis-plus-spring-boot4-starter，
+                 用 mybatis-plus-boot-starter / -spring-boot3-starter 会启动失败，且报错不指向根因 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- ==================== Sa-Token ====================
+                 Boot 4 必须用 sa-token-spring-boot4-starter -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot4-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+
+            <!-- ==================== Hutool ==================== -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- ==================== springdoc ====================
+                 Boot 4 对应 springdoc 3.x，2.x 只支持 Boot 3 -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- ==================== WxJava（微信小程序 SDK） ====================
+                 只引核心 miniapp 模块，手动装配 WxMaService，
+                 不用 spring-boot-starter 以免自动配置在 Boot 4 下不兼容 -->
+            <dependency>
+                <groupId>com.github.binarywang</groupId>
+                <artifactId>weixin-java-miniapp</artifactId>
+                <version>${wx-java.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- 统一 Lombok 注解处理，所有子模块继承；
+                 缺了这段 @Data 不生效，编译期报"找不到符号: getXxx()" -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

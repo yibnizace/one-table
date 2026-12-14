@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.hjyp</groupId>
+        <artifactId>one-table</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>one-table-wx</artifactId>
+    <packaging>jar</packaging>
+    <name>one-table-wx</name>
+    <description>小程序端业务层 - 微信登录、菜品浏览、下单、用户中心（接口前缀 /wx）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.hjyp</groupId>
+            <artifactId>one-table-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hjyp</groupId>
+            <artifactId>one-table-infrastructure</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- 微信小程序 SDK：登录换 openid（版本号由根 pom dependencyManagement 统一管理） -->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>weixin-java-miniapp</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,75 @@
+# ===== one-table 本地开发中间件：MySQL + Redis + MinIO =====
+# 启动：docker compose up -d      停止：docker compose down
+# 铁律：down 永远不要加 -v，加了会把下面三个数据卷连数据一起删掉
+# 这三个密码必须与 application-dev.yaml 里的值完全一致，任何一处改了另一处也要改
+name: one-table                        # 项目名，决定卷名前缀（one-table_mysql_data）；不写则用目录名
+
+services:                              # 服务列表，每个二级 key 都会跑成一个容器
+
+  mysql:                               # 服务名；容器之间用它互相访问（jdbc:mysql://mysql:3306）
+    image: mysql:8.0                   # 用哪个镜像；本机已有 1.1G 那份，不会重新下载
+    container_name: onetable-mysql     # 容器名，docker logs/exec 用它；不写会自动生成随机名
+    restart: unless-stopped            # 重启策略：除非你手动 stop，否则开机、崩溃都自动拉起
+    ports:
+      - "3306:3306"                    # 本机端口:容器内端口；左边改了这个才能避免和别人撞
+    environment:                       # 官方镜像靠这些变量做「首次启动初始化」
+      MYSQL_ROOT_PASSWORD: zzzyyy      # root 密码，只在数据目录为空时生效（改了重启也不会变）
+      MYSQL_DATABASE: one_table        # 首次启动自动建这个库，省得手敲 CREATE DATABASE
+      MYSQL_USER: onetable             # 自动建普通账号；业务用普通账号比用 root 更规范
+      MYSQL_PASSWORD: zzzyyy           # 上面这个账号的密码，和 root 保持一致方便本地调试
+      TZ: Asia/Shanghai                # 容器时区；不设的话 now() 会跟北京时间差 8 小时
+    command:                           # 覆盖镜像默认启动参数（官方镜像默认没开 utf8mb4）
+      - --character-set-server=utf8mb4         # 服务端字符集；utf8mb4 才能存 emoji
+      - --collation-server=utf8mb4_unicode_ci  # 排序规则，要跟字符集配套
+    volumes:
+      - mysql_data:/var/lib/mysql      # 命名卷:容器内数据目录；数据落在卷里，删容器不丢
+    healthcheck:                       # 健康检查，`docker compose ps` 里能看到 healthy
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pzzzyyy"]  # 探活命令；密码改了这里也要改
+      interval: 10s                    # 每 10 秒探一次
+      timeout: 5s                      # 单次超过 5 秒算失败
+      retries: 10                      # 连续失败 10 次才判定 unhealthy
+      start_period: 40s                # 启动宽限期；首次初始化要 20~30 秒，这期间失败不计
+
+  redis:                               # 服务名，容器内访问地址就是 redis:6379
+    image: redis:7-alpine              # alpine 精简镜像，只有 57.8MB
+    container_name: onetable-redis     # 容器名
+    restart: unless-stopped            # 同上，开机自动拉起
+    ports:
+      - "6379:6379"                    # Redis 标准端口
+    command:                            # 逐个参数写成列表；Redis 会把这些参数转成配置行
+      - redis-server                   # 启动服务端
+      - --requirepass                  # 选项名：设置访问密码（必须是「--选项名」和「值」两个独立元素）
+      - zzzyyy                         # 上面 --requirepass 的值
+      - --appendonly                   # 选项名：开启 AOF 持久化
+      - yes                            # 上面 --appendonly 的值
+      # 坑：不要写成 --requirepass=zzzyyy 这种带等号的形式，
+      # Redis 会把 "requirepass=zzzyyy" 整个当成指令名，直接 FATAL CONFIG FILE ERROR 起不来
+    volumes:
+      - redis_data:/data               # AOF 文件写在这里，随卷持久化
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "zzzyyy", "ping"]   # 有 PONG 就代表健康；密码改了这里也要改
+      interval: 10s                    # 每 10 秒探一次
+      timeout: 3s                      # 单次超时 3 秒
+      retries: 5                       # 连续失败 5 次判定 unhealthy
+
+  minio:                               # 服务名，容器内访问地址 minio:9000
+    image: minio/minio:latest          # 对象存储，本地替代 OSS/COS，接口兼容 S3
+    container_name: onetable-minio     # 容器名
+    restart: unless-stopped            # 同上，开机自动拉起
+    ports:
+      - "9000:9000"                    # S3 API 端口；Java 的 MinioClient 连这个
+      - "9001:9001"                    # 控制台 Web 端口；浏览器 http://localhost:9001
+    environment:
+      MINIO_ROOT_USER: minioadmin      # 管理员账号（不是密码），相当于 access-key；至少 3 位
+      MINIO_ROOT_PASSWORD: minioadminzzzyyy   # 管理员密码，相当于 secret-key；MinIO 强制 ≥8 位（故不能只写 zzzyyy）。必须与 application-dev.yaml 的 secret-key 一致，否则 Java 客户端报 403 SignatureDoesNotMatch
+    command:
+      - server                          # 以服务端模式启动
+      - /data                           # 数据放这个目录（下面挂到卷上）
+      - --console-address=:9001         # 控制台固定 9001；不写会随机分配端口
+    volumes:
+      - minio_data:/data                # 桶和对象实际落在卷里
+
+volumes:                                # 声明命名卷；首次 up 时自动创建，docker volume ls 可见
+  mysql_data:                           # → one-table_mysql_data
+  redis_data:                           # → one-table_redis_data
+  minio_data:                           # → one-table_minio_data
